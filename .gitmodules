@@ -7,3 +7,6 @@
 [submodule "ExtendedDevTools/v32opt"]
 	path = ExtendedDevTools/v32opt
 	url = https://github.com/wedge1020/v32opt.git
+[submodule "ExtendedDevTools/v32sim"]
+	path = ExtendedDevTools/v32sim
+	url = https://github.com/wedge1020/v32sim.git
