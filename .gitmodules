@@ -13,3 +13,6 @@
 [submodule "ExtendedDevTools/v32cc"]
 	path = ExtendedDevTools/v32cc
 	url = https://github.com/wedge1020/v32cc.git
+[submodule "ExtendedDevTools/MEDIAtoVIRCON"]
+	path = ExtendedDevTools/MEDIAtoVIRCON
+	url = https://github.com/wedge1020/MEDIAtoVIRCON.git
