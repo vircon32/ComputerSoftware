@@ -344,8 +344,8 @@ void GamepadsInput::ProcessJoystickAdded( SDL_Event Event )
         ConnectedJoysticks[ AddedInstanceID ] = NewGUID;
     }
     
-    // detect joysticks and assign them to gamepads
-    AssignInputDevices();
+    // use it for a gamepad that was waiting for it
+    AssignFreeJoysticks();
 }
 
 // -----------------------------------------------------------------------------
@@ -360,8 +360,54 @@ void GamepadsInput::ProcessJoystickRemoved( SDL_Event Event )
     ConnectedJoysticks.erase( RemovedInstanceID );
     SDL_JoystickClose( OldJoystick );
     
-    // detect joysticks and assign them to gamepads
-    AssignInputDevices();
+    // disconnect only the gamepad that was using it
+    for( int Gamepad = 0; Gamepad < Constants::GamepadPorts; Gamepad++ )
+    {
+        DeviceInfo* GamepadDevice = &MappedGamepads[ Gamepad ];
+        
+        if( GamepadDevice->Type != DeviceTypes::Joystick || GamepadDevice->InstanceID != RemovedInstanceID )
+          continue;
+        
+        GamepadDevice->InstanceID = -1;
+        Console.SetGamepadConnection( Gamepad, false );
+    }
+    
+    // another identical joystick may be able to replace it
+    AssignFreeJoysticks();
+}
+
+// -----------------------------------------------------------------------------
+
+// Unlike AssignInputDevices, this only changes gamepads that are waiting for
+// their joystick. All others keep their state, so that (dis)connecting a
+// joystick in the middle of a game does not affect the rest of players
+void GamepadsInput::AssignFreeJoysticks()
+{
+    // find which joysticks are already in use
+    set< SDL_JoystickID > MappedInstanceIDs;
+    
+    for( int Gamepad = 0; Gamepad < Constants::GamepadPorts; Gamepad++ )
+      if( MappedGamepads[ Gamepad ].Type == DeviceTypes::Joystick )
+        MappedInstanceIDs.insert( MappedGamepads[ Gamepad ].InstanceID );
+    
+    for( int Gamepad = 0; Gamepad < Constants::GamepadPorts; Gamepad++ )
+    {
+        DeviceInfo* GamepadDevice = &MappedGamepads[ Gamepad ];
+        
+        if( GamepadDevice->Type != DeviceTypes::Joystick || GamepadDevice->InstanceID != -1 )
+          continue;
+        
+        for( auto Pair: ConnectedJoysticks )
+        {
+            if( GamepadDevice->GUID != Pair.second || MappedInstanceIDs.count( Pair.first ) )
+              continue;
+            
+            MappedInstanceIDs.insert( Pair.first );
+            GamepadDevice->InstanceID = Pair.first;
+            Console.SetGamepadConnection( Gamepad, true );
+            break;
+        }
+    }
 }
 
 // -----------------------------------------------------------------------------

@@ -1174,7 +1174,7 @@ void ProcessMenuHelp()
     {
         // unfortunately the way to open a text file is
         // dependent on the underlying operating system
-        #if defined(__linux__)
+        #if defined(__linux__) || defined(__FreeBSD__) || defined(__NetBSD__) || defined(__OpenBSD__) || defined(__DragonFly__)
           string ReadmeCommand = "xdg-open \"" + EmulatorFolder + Texts(TextIDs::FileNames_Readme) + "\"";
           system( ReadmeCommand.c_str() );
           

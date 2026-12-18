@@ -31,8 +31,9 @@
     #include <imgui/imgui_impl_sdl.h>       // [ Dear ImGui ] SDL2 backend header
     #include <imgui/imgui_impl_opengl3.h>   // [ Dear ImGui ] OpenGL 3 backend header
     
-    // on Linux, include GTK headers
-    #if defined(__linux__)
+    // on Linux and BSD, include GTK headers
+    #if defined(__linux__) || defined(__FreeBSD__) || defined(__NetBSD__) || defined(__OpenBSD__) || defined(__DragonFly__)
+      #define GTK_OS
       #include <gtk/gtk.h>      // [ GTK ] Main header
     #endif
     
@@ -226,9 +227,7 @@ int main( int NumberOfArguments, char* Arguments[] )
         glEnable( GL_BLEND );
         Video.SetBlendingMode( IOPortValues::GPUBlendingMode_Alpha );
         
-        //initialize audio
-        LOG( "Initializing audio" );
-        Audio.Initialize();
+        // (audio is initialized later, along with the emulator)
         
         // initialize languages
         Languages[ "English" ] = LanguageEnglish;
@@ -264,8 +263,8 @@ int main( int NumberOfArguments, char* Arguments[] )
         SDL_SetWindowTitle( Video.GetWindow(), WindowTitle.c_str() );
         SDL_SetWindowPosition( Video.GetWindow(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED );
         
-        // on linux, initialize GTK
-        #if defined(__linux__)
+        // on linux and BSD, initialize GTK
+        #if defined(GTK_OS)
           LOG( "Initializing GTK" );
           gtk_init( &NumberOfArguments, &Arguments );
         #endif
@@ -475,9 +474,12 @@ int main( int NumberOfArguments, char* Arguments[] )
                 
                 // - - - - - - - - - - - - - - - - - - - - - - - - - -
                 // NOW, LET EMULATION REACT TO THIS MESSAGE
-                // (but while window is inactive, events will get ignored)
+                // (but while window is inactive, events will get ignored;
+                // except for joystick connections, since SDL reports them
+                // only once and we would never open those joysticks)
+                bool IsJoystickConnection = (Event.type == SDL_JOYDEVICEADDED || Event.type == SDL_JOYDEVICEREMOVED);
                 
-                if( WindowActive )
+                if( WindowActive || IsJoystickConnection )
                   Gamepads.ProcessEvent( Event );
             }
             
@@ -493,6 +495,16 @@ int main( int NumberOfArguments, char* Arguments[] )
             
             if( Emulator.IsPowerOn() && !Emulator.IsPaused() )
             {
+                // after a long stall (such as SDL opening a newly connected
+                // gamepad) do not recover all of the lost time: every frame we
+                // run also queues its sound, but audio can only have consumed
+                // the frames that were queued. Any excess would stay queued,
+                // as an audio delay for the rest of the session
+                double MaximumTimeStep = Audio.GetLatencyFrames() / 60.0;
+                
+                if( TimeStep > MaximumTimeStep )
+                  TimeStep = MaximumTimeStep;
+                
                 // execute frames as needed
                 PendingFrames += TimeStep * 60.0;
                 if( PendingFrames < 0.9 ) continue;
