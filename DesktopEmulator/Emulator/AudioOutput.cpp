@@ -100,6 +100,7 @@ void AudioOutput::Terminate()
     
     // close the audio device
     SDL_CloseAudioDevice( AudioDeviceID );
+    AudioDeviceID = 0;
 }
 
 // =============================================================================
@@ -127,8 +128,8 @@ bool AudioOutput::IsDevicePlaying()
 
 void AudioOutput::SetLatencyFrames( int NewLatencyFrames )
 {
-    Clamp( LatencyFrames, MIN_LATENCY_FRAMES, MAX_LATENCY_FRAMES );
     LatencyFrames = NewLatencyFrames;
+    Clamp( LatencyFrames, MIN_LATENCY_FRAMES, MAX_LATENCY_FRAMES );
 }
 
 // -----------------------------------------------------------------------------
