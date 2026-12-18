@@ -105,6 +105,16 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(TARGET_OS "linux")
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
     set(TARGET_OS "mac")
+elseif(CMAKE_SYSTEM_NAME MATCHES "^(OpenBSD|FreeBSD|NetBSD|DragonFly)$")
+    set(TARGET_OS "bsd")
+endif()
+
+# Linux and the BSDs are handled together: same build flags
+# and same permissions on install
+if(TARGET_OS STREQUAL "linux" OR TARGET_OS STREQUAL "bsd")
+    set(TARGET_UNIX TRUE)
+else()
+    set(TARGET_UNIX FALSE)
 endif()
 
 # -----------------------------------------------------
@@ -112,7 +122,7 @@ endif()
 # -----------------------------------------------------
 
 # Set compilation flags for C and C++
-if(MINGW OR TARGET_OS STREQUAL "linux")
+if(MINGW OR TARGET_UNIX)
     set(cxx_flags "${CMAKE_CXX_FLAGS} -Wall -Wextra -Wno-unused-parameter")
     set(c_flags "${CMAKE_C_FLAGS} -Wall -Wextra -Wno-unused-parameter")
 elseif (MSVC)
@@ -152,6 +162,14 @@ find_package(SDL2 REQUIRED)
 
 # These are treated as independent (they don't depend on anything else)
 find_library(PNG_LIBRARY NAMES png REQUIRED)
+
+# Also look for the png.h header: it is not always in the compiler's default
+# include path (OpenBSD has it in /usr/X11R6, FreeBSD and NetBSD in /usr/local
+# and /usr/pkg). Finding the library is what is required, so this is optional
+find_package(PNG QUIET)
+if(PNG_FOUND)
+    include_directories(${PNG_INCLUDE_DIRS})
+endif()
 
 # -----------------------------------------------------
 #   SHOW BUILD INFORMATION IN PRETTY FORMAT
@@ -522,8 +540,8 @@ else()
         DESTINATION ${CMAKE_PROJECT_NAME}/DevTools)
 endif()
 
-# On Linux or Mac we will need to set install permissions
-if(TARGET_OS STREQUAL "linux" OR TARGET_OS STREQUAL "mac")
+# On Linux, BSD or Mac we will need to set install permissions
+if(TARGET_UNIX OR TARGET_OS STREQUAL "mac")
     # Allow compiler and assembler to create logs
     install(CODE "execute_process(COMMAND chmod 777 ${CMAKE_INSTALL_PREFIX}/${CMAKE_PROJECT_NAME}/DevTools)")
 endif()

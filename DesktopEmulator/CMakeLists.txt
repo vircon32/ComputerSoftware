@@ -52,7 +52,18 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(TARGET_OS "linux")
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
     set(TARGET_OS "mac")
+elseif(CMAKE_SYSTEM_NAME MATCHES "^(OpenBSD|FreeBSD|NetBSD|DragonFly)$")
+    set(TARGET_OS "bsd")
+elseif(NOT OSDIALOG_TARGET)
+    message(FATAL_ERROR "Unsupported operating system: ${CMAKE_SYSTEM_NAME} (to try anyway, choose the dialogs backend by hand with -DOSDIALOG_TARGET=zenity)")
+endif()
 
+# Linux and the BSDs are handled together: same X11/GTK desktop,
+# same build flags and same permissions on install
+if(TARGET_OS STREQUAL "linux" OR TARGET_OS STREQUAL "bsd")
+    set(TARGET_UNIX TRUE)
+else()
+    set(TARGET_UNIX FALSE)
 endif()
 
 # -----------------------------------------------------
@@ -93,7 +104,7 @@ endif()
 # -----------------------------------------------------
 
 # Set compilation flags for C and C++
-if(MINGW OR TARGET_OS STREQUAL "linux")
+if(MINGW OR TARGET_UNIX)
     set(cxx_flags "${CMAKE_CXX_FLAGS} -std=c++0x -Wall -Wextra -Wno-unused-parameter")
     set(c_flags "${CMAKE_C_FLAGS} -Wall -Wextra -Wno-unused-parameter")
 elseif(MSVC)
@@ -135,8 +146,8 @@ find_package(SDL2 REQUIRED)
 # Library osdialog can target differeng GUI systems (win/mac/gtk2/gtk3/zenity)
 if(TARGET_OS STREQUAL "windows")
     set(OSDIALOG_TARGET win CACHE STRING "osdialog target env")
-elseif(TARGET_OS STREQUAL "linux")
-    # Linux-specific dependency: GTK3 or GTK2 functionality available
+elseif(TARGET_UNIX)
+    # Linux and BSD dependency: GTK3 or GTK2 functionality available
     find_package(PkgConfig REQUIRED)
     pkg_check_modules(GTK3 QUIET gtk+-3.0)
     if (GTK3_FOUND)
@@ -144,6 +155,7 @@ elseif(TARGET_OS STREQUAL "linux")
         set(OSDIALOG_TARGET gtk CACHE STRING "osdialog target env")
         set(GTK "GTK3")
         set(GTK_LIBRARIES ${GTK3_LIBRARIES})
+        set(GTK_LIBRARY_DIRS ${GTK3_LIBRARY_DIRS})
         set(GTK_INCLUDE_DIRS ${GTK3_INCLUDE_DIRS})
     else()
         pkg_check_modules(GTK2 REQUIRED QUIET gtk+-2.0)
@@ -151,7 +163,15 @@ elseif(TARGET_OS STREQUAL "linux")
         set(OSDIALOG_TARGET gtk CACHE STRING "osdialog target env")
         set(GTK "GTK2")
         set(GTK_LIBRARIES ${GTK2_LIBRARIES})
+        set(GTK_LIBRARY_DIRS ${GTK2_LIBRARY_DIRS})
         set(GTK_INCLUDE_DIRS ${GTK2_INCLUDE_DIRS})
+    endif()
+    
+    # GTK_LIBRARIES only has library names: on systems where GTK is not
+    # in the linker's default path (BSD: /usr/local/lib, /usr/pkg/lib)
+    # the folders it was found in must be given too
+    if(GTK_LIBRARY_DIRS)
+        link_directories(${GTK_LIBRARY_DIRS})
     endif()
 elseif(TARGET_OS STREQUAL "mac")
     set(OSDIALOG_TARGET mac CACHE STRING "osdialog target env")
@@ -160,6 +180,14 @@ endif()
 
 # These are treated as independent (they don't depend on anything else)
 find_library(PNG_LIBRARY NAMES png REQUIRED)
+
+# Also look for the png.h header: it is not always in the compiler's default
+# include path (OpenBSD has it in /usr/X11R6, FreeBSD and NetBSD in /usr/local
+# and /usr/pkg). Finding the library is what is required, so this is optional
+find_package(PNG QUIET)
+if(PNG_FOUND)
+    include_directories(${PNG_INCLUDE_DIRS})
+endif()
 
 # -----------------------------------------------------
 #   SHOW BUILD INFORMATION IN PRETTY FORMAT
@@ -196,8 +224,8 @@ show_dependency_status("OPENGL" OPENGL)
 show_dependency_status("SDL2" SDL2)
 show_dependency_status("PNG" PNG)
 
-# Linux-specific: report on GTK dependency
-if(TARGET_OS STREQUAL "linux")
+# Linux and BSD: report on GTK dependency
+if(TARGET_UNIX)
     show_dependency_status("${GTK}" ${GTK})
 endif()
 
@@ -316,8 +344,8 @@ if(TARGET_OS STREQUAL "windows")
     target_link_libraries(${EDITCONTROLS_BINARY_NAME} imm32)
 endif()
 
-# On linux both binaries will also need this set of libraries
-if(TARGET_OS STREQUAL "linux")
+# On linux and BSD both binaries will also need this set of libraries
+if(TARGET_UNIX)
     target_link_libraries(${EMULATOR_BINARY_NAME} ${GTK_LIBRARIES})
     target_link_libraries(${EDITCONTROLS_BINARY_NAME} ${GTK_LIBRARIES})
 endif()
@@ -388,8 +416,16 @@ if(TARGET_OS STREQUAL "linux")
     install(FILES Resources/Linux/Vircon32.svg DESTINATION /usr/share/icons/hicolor/scalable/apps/ )
 endif()
 
-# On Linux or Mac we will need to set install permissions
-if(TARGET_OS STREQUAL "linux" OR TARGET_OS STREQUAL "mac")
+# The BSDs keep third party software in a prefix (/usr/local by default)
+# so the same desktop entry and icon go in the share folder inside of it
+if(TARGET_OS STREQUAL "bsd")
+    install(FILES Resources/Linux/Vircon32.desktop DESTINATION share/applications )
+    install(FILES Resources/Linux/Vircon32.svg DESTINATION share/pixmaps )
+    install(FILES Resources/Linux/Vircon32.svg DESTINATION share/icons/hicolor/scalable/apps/ )
+endif()
+
+# On Linux, BSD or Mac we will need to set install permissions
+if(TARGET_UNIX OR TARGET_OS STREQUAL "mac")
     # Allow emulator to create the debug log
     install(CODE "execute_process(COMMAND chmod 777 ${CMAKE_INSTALL_PREFIX}/${CMAKE_PROJECT_NAME}/Emulator)")
     

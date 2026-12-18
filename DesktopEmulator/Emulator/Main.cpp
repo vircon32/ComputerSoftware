@@ -31,8 +31,9 @@
     #include <imgui/imgui_impl_sdl.h>       // [ Dear ImGui ] SDL2 backend header
     #include <imgui/imgui_impl_opengl3.h>   // [ Dear ImGui ] OpenGL 3 backend header
     
-    // on Linux, include GTK headers
-    #if defined(__linux__)
+    // on Linux and BSD, include GTK headers
+    #if defined(__linux__) || defined(__FreeBSD__) || defined(__NetBSD__) || defined(__OpenBSD__) || defined(__DragonFly__)
+      #define GTK_OS
       #include <gtk/gtk.h>      // [ GTK ] Main header
     #endif
     
@@ -264,8 +265,8 @@ int main( int NumberOfArguments, char* Arguments[] )
         SDL_SetWindowTitle( Video.GetWindow(), WindowTitle.c_str() );
         SDL_SetWindowPosition( Video.GetWindow(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED );
         
-        // on linux, initialize GTK
-        #if defined(__linux__)
+        // on linux and BSD, initialize GTK
+        #if defined(GTK_OS)
           LOG( "Initializing GTK" );
           gtk_init( &NumberOfArguments, &Arguments );
         #endif
