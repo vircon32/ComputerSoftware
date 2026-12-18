@@ -227,9 +227,7 @@ int main( int NumberOfArguments, char* Arguments[] )
         glEnable( GL_BLEND );
         Video.SetBlendingMode( IOPortValues::GPUBlendingMode_Alpha );
         
-        //initialize audio
-        LOG( "Initializing audio" );
-        Audio.Initialize();
+        // (audio is initialized later, along with the emulator)
         
         // initialize languages
         Languages[ "English" ] = LanguageEnglish;
@@ -476,9 +474,12 @@ int main( int NumberOfArguments, char* Arguments[] )
                 
                 // - - - - - - - - - - - - - - - - - - - - - - - - - -
                 // NOW, LET EMULATION REACT TO THIS MESSAGE
-                // (but while window is inactive, events will get ignored)
+                // (but while window is inactive, events will get ignored;
+                // except for joystick connections, since SDL reports them
+                // only once and we would never open those joysticks)
+                bool IsJoystickConnection = (Event.type == SDL_JOYDEVICEADDED || Event.type == SDL_JOYDEVICEREMOVED);
                 
-                if( WindowActive )
+                if( WindowActive || IsJoystickConnection )
                   Gamepads.ProcessEvent( Event );
             }
             
@@ -494,6 +495,16 @@ int main( int NumberOfArguments, char* Arguments[] )
             
             if( Emulator.IsPowerOn() && !Emulator.IsPaused() )
             {
+                // after a long stall (such as SDL opening a newly connected
+                // gamepad) do not recover all of the lost time: every frame we
+                // run also queues its sound, but audio can only have consumed
+                // the frames that were queued. Any excess would stay queued,
+                // as an audio delay for the rest of the session
+                double MaximumTimeStep = Audio.GetLatencyFrames() / 60.0;
+                
+                if( TimeStep > MaximumTimeStep )
+                  TimeStep = MaximumTimeStep;
+                
                 // execute frames as needed
                 PendingFrames += TimeStep * 60.0;
                 if( PendingFrames < 0.9 ) continue;

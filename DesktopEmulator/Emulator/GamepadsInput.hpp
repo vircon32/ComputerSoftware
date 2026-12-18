@@ -175,6 +175,7 @@ class GamepadsInput
         // specialized event processing functions
         void ProcessJoystickAdded( SDL_Event Event );
         void ProcessJoystickRemoved( SDL_Event Event );
+        void AssignFreeJoysticks();
         void ProcessJoystickAxisMotion( SDL_Event Event );
         void ProcessJoystickHatMotion( SDL_Event Event );
         void ProcessJoystickButtonDown( SDL_Event Event );
