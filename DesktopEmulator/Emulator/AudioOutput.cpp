@@ -128,8 +128,8 @@ bool AudioOutput::IsDevicePlaying()
 
 void AudioOutput::SetLatencyFrames( int NewLatencyFrames )
 {
+    Clamp( NewLatencyFrames, MIN_LATENCY_FRAMES, MAX_LATENCY_FRAMES );
     LatencyFrames = NewLatencyFrames;
-    Clamp( LatencyFrames, MIN_LATENCY_FRAMES, MAX_LATENCY_FRAMES );
 }
 
 // -----------------------------------------------------------------------------

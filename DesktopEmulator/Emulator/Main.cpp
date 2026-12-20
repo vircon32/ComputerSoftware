@@ -227,7 +227,8 @@ int main( int NumberOfArguments, char* Arguments[] )
         glEnable( GL_BLEND );
         Video.SetBlendingMode( IOPortValues::GPUBlendingMode_Alpha );
         
-        // (audio is initialized later, along with the emulator)
+        // (do not initialize audio now: it is done later in EmulatorControl;
+        // this prevents other slow initializations from emptying the audio queue)
         
         // initialize languages
         Languages[ "English" ] = LanguageEnglish;

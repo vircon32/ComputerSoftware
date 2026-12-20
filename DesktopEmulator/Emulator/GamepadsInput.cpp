@@ -233,7 +233,11 @@ void GamepadsInput::CloseAllJoysticks()
 
 // -----------------------------------------------------------------------------
 
-void GamepadsInput::AssignInputDevices()
+// this will assign all input devices to Vircon32 gamepads from scratch,
+// with no regard for preserving their previous states; this needs to
+// be done at emulator startup or when input configuration is changed
+// (loading new settings or changing gamepads from emulator menus)
+void GamepadsInput::AssignAllInputDevices()
 {
     set< SDL_JoystickID > MappedInstanceIDs;
     bool IsKeyboardUsed = false;
@@ -286,6 +290,42 @@ void GamepadsInput::AssignInputDevices()
                 Console.SetGamepadConnection( Gamepad, true );
                 break;
             }
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+
+// Unlike AssignInputDevices, this only changes gamepads that are waiting for
+// their joystick. All others keep their state, so that (dis)connecting a
+// joystick in the middle of a game does not affect the rest of players
+void GamepadsInput::AssignFreeJoysticks()
+{
+    // find which joysticks are already in use
+    set< SDL_JoystickID > MappedInstanceIDs;
+    
+    for( int Gamepad = 0; Gamepad < Constants::GamepadPorts; Gamepad++ )
+      if( MappedGamepads[ Gamepad ].Type == DeviceTypes::Joystick )
+        MappedInstanceIDs.insert( MappedGamepads[ Gamepad ].InstanceID );
+    
+    for( int Gamepad = 0; Gamepad < Constants::GamepadPorts; Gamepad++ )
+    {
+        DeviceInfo* GamepadDevice = &MappedGamepads[ Gamepad ];
+        
+        if( GamepadDevice->Type != DeviceTypes::Joystick || GamepadDevice->InstanceID != -1 )
+          continue;
+        
+        for( auto Pair: ConnectedJoysticks )
+        {
+            // avoid processing joysticks that were already assigned
+            if( GamepadDevice->GUID != Pair.second || MappedInstanceIDs.count( Pair.first ) )
+              continue;
+            
+            // assign only one joystick to this gamepad
+            MappedInstanceIDs.insert( Pair.first );
+            GamepadDevice->InstanceID = Pair.first;
+            Console.SetGamepadConnection( Gamepad, true );
+            break;
         }
     }
 }
@@ -374,40 +414,6 @@ void GamepadsInput::ProcessJoystickRemoved( SDL_Event Event )
     
     // another identical joystick may be able to replace it
     AssignFreeJoysticks();
-}
-
-// -----------------------------------------------------------------------------
-
-// Unlike AssignInputDevices, this only changes gamepads that are waiting for
-// their joystick. All others keep their state, so that (dis)connecting a
-// joystick in the middle of a game does not affect the rest of players
-void GamepadsInput::AssignFreeJoysticks()
-{
-    // find which joysticks are already in use
-    set< SDL_JoystickID > MappedInstanceIDs;
-    
-    for( int Gamepad = 0; Gamepad < Constants::GamepadPorts; Gamepad++ )
-      if( MappedGamepads[ Gamepad ].Type == DeviceTypes::Joystick )
-        MappedInstanceIDs.insert( MappedGamepads[ Gamepad ].InstanceID );
-    
-    for( int Gamepad = 0; Gamepad < Constants::GamepadPorts; Gamepad++ )
-    {
-        DeviceInfo* GamepadDevice = &MappedGamepads[ Gamepad ];
-        
-        if( GamepadDevice->Type != DeviceTypes::Joystick || GamepadDevice->InstanceID != -1 )
-          continue;
-        
-        for( auto Pair: ConnectedJoysticks )
-        {
-            if( GamepadDevice->GUID != Pair.second || MappedInstanceIDs.count( Pair.first ) )
-              continue;
-            
-            MappedInstanceIDs.insert( Pair.first );
-            GamepadDevice->InstanceID = Pair.first;
-            Console.SetGamepadConnection( Gamepad, true );
-            break;
-        }
-    }
 }
 
 // -----------------------------------------------------------------------------

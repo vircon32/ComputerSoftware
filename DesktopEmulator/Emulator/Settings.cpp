@@ -563,7 +563,7 @@ void LoadSettings( const string& FilePath )
         
         // now that profiles have been associated to gamepad ports,
         // we need to detect joysticks and assign them to gamepads
-        Gamepads.AssignInputDevices();
+        Gamepads.AssignAllInputDevices();
         
         // read memory card handling mode (optional)
         XMLElement* MemCardElement = SettingsRoot->FirstChildElement( "memory-card" );
