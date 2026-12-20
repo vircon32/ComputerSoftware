@@ -1035,7 +1035,7 @@ void ProcessMenuGamepads()
             if( ImGui::MenuItem( Texts(TextIDs::Gamepads_NoDevice), nullptr, OptionSelected, true ) )
             {
                 Gamepads.MappedGamepads[ Gamepad ].Type = DeviceTypes::NoDevice;
-                Gamepads.AssignInputDevices();
+                Gamepads.AssignAllInputDevices();
             }
             
             OptionSelected = (Gamepads.MappedGamepads[ Gamepad ].Type == DeviceTypes::Keyboard);
@@ -1049,7 +1049,7 @@ void ProcessMenuGamepads()
             if( ImGui::MenuItem( Texts(TextIDs::Gamepads_Keyboard), nullptr, OptionSelected, !DisableKeyboard ) )
             {
                 Gamepads.MappedGamepads[ Gamepad ].Type = DeviceTypes::Keyboard;
-                Gamepads.AssignInputDevices();
+                Gamepads.AssignAllInputDevices();
             }
             
             if( KeyboardIsUsed && Gamepads.MappedGamepads[ Gamepad ].Type != DeviceTypes::Keyboard )
@@ -1068,7 +1068,7 @@ void ProcessMenuGamepads()
                 {
                     Gamepads.MappedGamepads[ Gamepad ].Type = DeviceTypes::Joystick;
                     Gamepads.MappedGamepads[ Gamepad ].GUID = JoystickProfile->GUID;
-                    Gamepads.AssignInputDevices();
+                    Gamepads.AssignAllInputDevices();
                 }
             }
             
