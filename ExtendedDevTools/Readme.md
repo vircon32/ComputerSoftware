@@ -1,6 +1,6 @@
 # Vircon32: Extended development tools
 
-This folder contains submodules for 6 external repositories with additional development tools for Vircon32. These are 6 very relevant tools for Vircon32 development made by **Matthew Haas**. We have been testing this tools in close contact for some time now, so you could consider these as "**second party tools**".
+This folder contains submodules for 7 external repositories with additional development tools for Vircon32. These are some very relevant tools for Vircon32 development made by **Matthew Haas**. We have been testing this tools in close contact for some time now, so you could consider these as "**second party tools**".
 
 ## v32lua
 
@@ -18,7 +18,13 @@ This is a transpiler that will **translate C++ and standard C code**, into the l
 
 - [v32cc repository](https://github.com/wedge1020/v32cc)
 
-This is an **alternative C compiler for Vircon32**. This compile is standalone, meaning it can completely replace the standard Vircon32 C compiler. Also, v32cc supports much more of the standard C language. Just like v32c++, but without depending on the stock compiler. Still, for better compatibility, it also supports some of the non-standard C syntax in the default compiler. For instance array declarations such as: `int[ 4 ] buffer;`.
+This is an **alternative C compiler for Vircon32**. This compiler is standalone, meaning it can completely replace the standard Vircon32 C compiler. Also, v32cc supports much more of the standard C language. Just like v32c++, but without depending on the stock compiler. Still, for better compatibility, it also supports some of the non-standard C syntax in the default compiler. For instance array declarations such as: `int[ 4 ] buffer;`.
+
+## v32as
+
+- [v32as repository](https://github.com/wedge1020/v32as)
+
+This is an **alternative assembler for Vircon32**. This assembler is standalone, meaning it can completely replace the standard Vircon32 assembler. This one has a more powerful preprocessor and allows some additional syntax. Also, v32as includes a linker program (v32asld) that supports relocatable objects, allowing for separate assembling and linking unlike the stock assembler.
 
 ## v32opt
 
@@ -40,11 +46,11 @@ This is a tool that **import most media files to Vircon32** textures and sounds.
 
 ### License
 
-At the time of writing, those 6 repositories use the same general license as this one: the **3-Clause FreeBSD License**. Still, do check the original repositories for documentation, licences and other details since they might change.
+At the time of writing, all those repositories use the same general license as this one: the **3-Clause FreeBSD License**. Still, do check the original repositories for documentation, licences and other details since they might change.
 
 ### How these submodules work
 
-In general, within this repository all 6 submodules will be kept **fixed to a specific release tag** instead of tracking the latest changes in master. That way it becomes possible to use the same release binaries as in the original repositories instead of doing the builds again.
+In general, within this repository all submodules will be kept **fixed to a specific release tag** instead of tracking the latest changes in master. That way it becomes possible to use the same release binaries as in the original repositories instead of doing the builds again.
 
 To download these tools after cloning this repository, run this command from its root folder:
 

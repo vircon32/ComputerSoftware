@@ -16,3 +16,6 @@
 [submodule "ExtendedDevTools/MEDIAtoVIRCON"]
 	path = ExtendedDevTools/MEDIAtoVIRCON
 	url = https://github.com/wedge1020/MEDIAtoVIRCON.git
+[submodule "ExtendedDevTools/v32as"]
+	path = ExtendedDevTools/v32as
+	url = https://github.com/wedge1020/v32as.git
