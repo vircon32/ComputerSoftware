@@ -73,8 +73,6 @@ endif()
 # These general project variables should be cached
 set(LIBRARIES_DIR "ExternalLibraries/"
     CACHE PATH "The path to the external libraries.")
-set(PROGRAMS_DIR "ExternalPrograms/"
-    CACHE PATH "The path to the external programs.")
 set(EMULATOR_DIR "Emulator/"
     CACHE PATH "The path to the emulator sources.")
 set(CONSOLELOGIC_DIR "ConsoleLogic/"
@@ -324,6 +322,11 @@ else()
     set(GUI_TYPE "")
 endif()
 
+# On windows we will use the resource compiler to set the executable's properties
+if(TARGET_OS STREQUAL "windows")
+    enable_language(RC)
+endif()
+
 # Define final executable for the emulator
 add_executable(${EMULATOR_BINARY_NAME} ${GUI_TYPE} ${EMULATOR_SRC})
 set_property(TARGET ${EMULATOR_BINARY_NAME} PROPERTY CXX_STANDARD 11)
@@ -361,19 +364,18 @@ endif()
 # -----------------------------------------------------
 
 if(TARGET_OS STREQUAL "windows")
-    # Application properties for the emulator
-    add_custom_command(TARGET ${EMULATOR_BINARY_NAME} POST_BUILD
-        COMMAND ${CMAKE_SOURCE_DIR}/${PROGRAMS_DIR}/rcedit.exe $<TARGET_FILE:${EMULATOR_BINARY_NAME}> --set-icon ${CMAKE_SOURCE_DIR}/${DATA_DIR}/Images/Vircon32Multisize.ico
-        COMMAND ${CMAKE_SOURCE_DIR}/${PROGRAMS_DIR}/rcedit.exe $<TARGET_FILE:${EMULATOR_BINARY_NAME}> --set-version-string "ProductName" "Vircon32"
-        COMMAND ${CMAKE_SOURCE_DIR}/${PROGRAMS_DIR}/rcedit.exe $<TARGET_FILE:${EMULATOR_BINARY_NAME}> --set-version-string "FileDescription" "Vircon32 console emulator"
-        COMMAND ${CMAKE_SOURCE_DIR}/${PROGRAMS_DIR}/rcedit.exe $<TARGET_FILE:${EMULATOR_BINARY_NAME}> --set-version-string "CompanyName" "Javier Carracedo")
-    
-    # Application properties for the EditControls tool
-    add_custom_command(TARGET ${EDITCONTROLS_BINARY_NAME} POST_BUILD
-        COMMAND ${CMAKE_SOURCE_DIR}/${PROGRAMS_DIR}/rcedit.exe $<TARGET_FILE:${EDITCONTROLS_BINARY_NAME}> --set-icon ${CMAKE_SOURCE_DIR}/${DATA_DIR}/Images/EditControlsMultisize.ico
-        COMMAND ${CMAKE_SOURCE_DIR}/${PROGRAMS_DIR}/rcedit.exe $<TARGET_FILE:${EDITCONTROLS_BINARY_NAME}> --set-version-string "ProductName" "EditControls"
-        COMMAND ${CMAKE_SOURCE_DIR}/${PROGRAMS_DIR}/rcedit.exe $<TARGET_FILE:${EDITCONTROLS_BINARY_NAME}> --set-version-string "FileDescription" "Input controls editor for Vircon32 emulator"
-        COMMAND ${CMAKE_SOURCE_DIR}/${PROGRAMS_DIR}/rcedit.exe $<TARGET_FILE:${EDITCONTROLS_BINARY_NAME}> --set-version-string "CompanyName" "Javier Carracedo")
+    # Function to set the properties of a target's executable target with out resource file template
+    function(add_application_resources target product_name description)
+        set(APP_ICON "${CMAKE_CURRENT_SOURCE_DIR}/${DATA_DIR}/Images/${product_name}Multisize.ico")
+        set(resource_file "${CMAKE_CURRENT_BINARY_DIR}/${target}.rc")
+        configure_file(Resources/Windows/Application.rc.in "${resource_file}" @ONLY)
+        set_source_files_properties("${resource_file}" PROPERTIES OBJECT_DEPENDS "${APP_ICON}")
+        target_sources(${target} PRIVATE "${resource_file}")
+    endfunction()
+
+    # Use it to set properties for the emulator and EditControls
+    add_application_resources(${EMULATOR_BINARY_NAME} "Vircon32" "Vircon32 console emulator")
+    add_application_resources(${EDITCONTROLS_BINARY_NAME} "EditControls" "Input controls editor for Vircon32 emulator")
 endif()
 
 # -----------------------------------------------------
