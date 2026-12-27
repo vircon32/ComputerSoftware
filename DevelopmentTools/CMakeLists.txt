@@ -4,7 +4,7 @@
 # -----------------------------------------------------
 
 # minimum version of CMake that can parse this file
-cmake_minimum_required(VERSION 2.8.12...3.19.1)
+cmake_minimum_required(VERSION 3.21)
 
 # configure some flags for compatibility across CMake versions
 if(POLICY CMP0054)
