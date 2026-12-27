@@ -48,8 +48,6 @@ set(DEFINITIONS_DIR "../VirconDefinitions/"
     CACHE PATH "The path to desktop Vircon definitions sources.")
 set(DATA_DIR "Data/"
     CACHE PATH "The path to data files to add when installing.")
-set(RUNTIME_DIR "Runtime/"
-    CACHE PATH "The path to the runtime files (DLLs).")
 
 # Configure find_* commands to never try to find Mac frameworks, only packages
 set(CMAKE_FIND_FRAMEWORK CACHE STRING "NEVER")
@@ -481,6 +479,9 @@ target_link_libraries(${WAV_EXTRACTOR_BINARY_NAME} ${WAV_EXTRACTOR_LIBS})
 # -----------------------------------------------------
 
 if(TARGET_OS STREQUAL "windows")
+    # We will use our script to identify needed DLLs
+    include(../CMakeModules/WindowsRuntimeDependencies.cmake)
+    
     # Install all binaries
     install(TARGETS
         ${C_COMPILER_BINARY_NAME}
@@ -490,6 +491,7 @@ if(TARGET_OS STREQUAL "windows")
         ${WAV_CONVERTER_BINARY_NAME}
         ${TILED_CONVERTER_BINARY_NAME}
         ${PNG_JOINER_BINARY_NAME}
+        RUNTIME_DEPENDENCY_SET runtime_dependencies
         RUNTIME
         COMPONENT binaries
         DESTINATION DevTools)
@@ -500,6 +502,7 @@ if(TARGET_OS STREQUAL "windows")
         ${ROM_UNPACKER_BINARY_NAME}
         ${PNG_EXTRACTOR_BINARY_NAME}
         ${WAV_EXTRACTOR_BINARY_NAME}
+        RUNTIME_DEPENDENCY_SET runtime_dependencies
         RUNTIME
         COMPONENT binaries
         DESTINATION DevTools)
@@ -508,8 +511,13 @@ if(TARGET_OS STREQUAL "windows")
     install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/${DATA_DIR}/
         DESTINATION DevTools)
     
-    # On Windows, copy the needed runtime files (DLLs)
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/${RUNTIME_DIR}/
+    # On Windows, copy the needed DLLs; we do this
+    # separately because we are doing 2 separate
+    # install steps (dev tools and reverse tools)
+    install(RUNTIME_DEPENDENCY_SET runtime_dependencies
+        ${WINDOWS_RUNTIME_OPTIONS}
+        RUNTIME
+        COMPONENT binaries
         DESTINATION DevTools)
 else()
     # Install all binaries for build tools
@@ -551,35 +559,35 @@ endif()
 # -----------------------------------------------------
 
 if(TARGET_OS STREQUAL "linux")
-
+    
     # define install directory
     set(CPACK_PACKAGING_INSTALL_PREFIX "/usr/local")
     set(CPACK_INSTALL_PREFIX "/usr/local")
-
+    
     # define base package info
     set(CPACK_PACKAGE_NAME "vircon32-devtools")
-    set(CPACK_PACKAGE_VERSION "26.11.05")
+    set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}.${PROJECT_VERSION_PATCH}")
     set(CPACK_PACKAGE_VENDOR "Carra")
     set(CPACK_PACKAGE_MAINTAINER "Carra")
     set(CPACK_PACKAGE_LICENSE "BSD-3-Clause")
     set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Development tools for Vircon32 console")
     set(CPACK_PACKAGE_DESCRIPTION "These are the official development tools for Vircon32, for the Debian Linux family. Vircon32 is an open source, 32-bit virtual game console")
     set(CPACK_PACKAGE_HOMEPAGE_URL "https://www.vircon32.com")
-
+    
     # Set dependencies and package specific configuration
     set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
     set(CPACK_DEBIAN_PACKAGE_MAINTAINER "Carra")
     set(CPACK_DEBIAN_PACKAGE_SECTION "games")
-
+    
     set(CPACK_RPM_PACKAGE_AUTOREQ ON)
     set(CPACK_RPM_PACKAGE_AUTOPROV ON)
     set(CPACK_RPM_PACKAGE_NAME "vircon32-devtools")
     set(CPACK_RPM_PACKAGE_LICENSE "BSD-3-Clause")
     set(CPACK_RPM_PACKAGE_GROUP "Amusements/Games")
-
+    
     set(CPACK_GENERATOR "DEB;RPM;TGZ")
     
     # finally this reads all CPack variables
     include(CPack)
-
+    
 endif()

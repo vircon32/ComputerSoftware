@@ -65,6 +65,8 @@ All C++ projects in this repository are prepared to compile using CMake. The CMa
 4. `make` to build the project
 5. `cmake --install .` to install the built software
 
+On Windows, both desktop emulator and development tools will install their required DLLs from the build environment next to their executables.
+
 At that point, if no errors happened, your programs should be installed and able to run correctly. Install folder will be named "Vircon32" and placed in your system's default program path. You can then delete the temporary 'build' directory: it is no longer needed.
 
 --------------------------------------------
