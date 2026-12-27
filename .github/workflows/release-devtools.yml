@@ -102,13 +102,9 @@ jobs:
             export CC=clang CXX=clang++
             STRIP=llvm-strip
           fi
-          # Use matching MSYS2 DLLs instead of the bundled x64 runtime.
-          mkdir -p build/empty-runtime
           cmake -S "$SOURCE_DIR" -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_INSTALL_PREFIX="$(pwd)/stage/Vircon32" \
-            -DRUNTIME_DIR:STRING=../build/empty-runtime \
-            -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+            -DCMAKE_INSTALL_PREFIX="$(pwd)/stage/Vircon32"
           cmake --build build
           for t in $TOOLS; do "$STRIP" "build/$t.exe"; done
 
@@ -117,8 +113,7 @@ jobs:
         run: |
           cmake -S "$SOURCE_DIR" -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_INSTALL_PREFIX=/usr/local \
-            -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+            -DCMAKE_INSTALL_PREFIX=/usr/local
           cmake --build build
           for t in $TOOLS; do strip "build/$t"; done
 
@@ -134,8 +129,7 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_INSTALL_PREFIX="$(pwd)/stage" \
             -DCMAKE_PREFIX_PATH="$BREW" \
-            -DCMAKE_CXX_STANDARD_INCLUDE_DIRECTORIES="$BREW/include" \
-            -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+            -DCMAKE_CXX_STANDARD_INCLUDE_DIRECTORIES="$BREW/include"
           cmake --build build -j "$(sysctl -n hw.ncpu)"
           for t in $TOOLS; do
             strip "build/$t"
@@ -167,11 +161,6 @@ jobs:
               ldd "build/compile" ;;
             macos)
               otool -L "build/compile" ;;
-            windows)
-              mapfile -t DLLS < <(for t in $TOOLS; do ldd "build/$t$EXT"; done \
-                | awk '/=>/ {print $3}' | grep -i "^$MSYSTEM_PREFIX/" | sort -u)
-              printf 'needs: %s\n' "${DLLS[@]}"
-              printf '%s\n' "${DLLS[@]}" > build/needed-dlls.txt ;;
           esac
 
       - name: Install and Package (Linux)
@@ -195,11 +184,6 @@ jobs:
         run: |
           cmake --install build
           DEST="stage/Vircon32/DevTools"
-          if [ "${{ matrix.os }}" = "windows" ]; then
-            while IFS= read -r dll; do
-              [ -z "$dll" ] || cp "$dll" "$DEST/"
-            done < build/needed-dlls.txt
-          fi
           if [ -f LICENSE ]; then
             cp LICENSE "$DEST/"
           elif [ -f License.md ]; then
