@@ -96,6 +96,8 @@ string GetProgramFolder()
 
 int main( int NumberOfArguments, char* Arguments[] )
 {
+    SDL_SetMainReady();
+
     try
     {
         // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

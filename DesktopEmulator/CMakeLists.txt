@@ -135,6 +135,11 @@ endif()
 # (they tell CMake how to find specific dependencies)
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/CMakeModules")
 
+# Configure the search paths for the private SDL libraries on Linux
+if(TARGET_OS STREQUAL "linux" AND SDL_BUNDLE_DIR)
+    include(../CMakeModules/LinuxBundledSDL.cmake)
+endif()
+
 # For these depencencies, find everything they need too
 find_package(OpenGL REQUIRED)
 find_package(SDL2 REQUIRED)
@@ -386,7 +391,15 @@ if(TARGET_OS STREQUAL "windows")
     
     # Install both binaries
     install(TARGETS ${EMULATOR_BINARY_NAME} ${EDITCONTROLS_BINARY_NAME}
-        RUNTIME_DEPENDENCIES ${WINDOWS_RUNTIME_OPTIONS}
+        RUNTIME_DEPENDENCY_SET runtime_dependencies
+        RUNTIME
+        COMPONENT binaries
+        DESTINATION Emulator)
+
+    # Install runtime DLLs, including SDL3 when available
+    install_sdl3_runtime(Emulator)
+    install(RUNTIME_DEPENDENCY_SET runtime_dependencies
+        ${WINDOWS_RUNTIME_OPTIONS}
         RUNTIME
         COMPONENT binaries
         DESTINATION Emulator)
@@ -394,8 +407,6 @@ if(TARGET_OS STREQUAL "windows")
     # Copy the needed data files
     install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/${DATA_DIR}/
         DESTINATION Emulator)
-    
-    # (The needed DLLs are already installed in the install TARGETS command)
 else()
     # Install both binaries
     install(TARGETS ${EMULATOR_BINARY_NAME} ${EDITCONTROLS_BINARY_NAME}
@@ -406,6 +417,11 @@ else()
     # Copy the needed data files
     install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/${DATA_DIR}/
         DESTINATION ${CMAKE_PROJECT_NAME}/Emulator)
+endif()
+
+# Install the private SDL libraries and their licenses on Linux
+if(TARGET_OS STREQUAL "linux" AND SDL_BUNDLE_DIR)
+    install_bundled_sdl(${CMAKE_PROJECT_NAME}/Emulator)
 endif()
 
 # Extra steps to configure the application on Linux

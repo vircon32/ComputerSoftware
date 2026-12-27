@@ -173,6 +173,8 @@ void PrintVersion()
 
 int main( int NumberOfArguments, char* Arguments[] )
 {
+    SDL_SetMainReady();
+    
     try
     {
         // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

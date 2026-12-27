@@ -32,14 +32,14 @@ jobs:
             msystem: UCRT64
             msys-packages: >-
               mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
-              mingw-w64-ucrt-x86_64-SDL2 mingw-w64-ucrt-x86_64-libpng unzip
+              mingw-w64-ucrt-x86_64-sdl2-compat mingw-w64-ucrt-x86_64-libpng unzip
           - os: windows
             arch: arm64
             os-runner: windows-11-arm
             msystem: CLANGARM64
             msys-packages: >-
               mingw-w64-clang-aarch64-clang mingw-w64-clang-aarch64-cmake mingw-w64-clang-aarch64-ninja
-              mingw-w64-clang-aarch64-SDL2 mingw-w64-clang-aarch64-libpng unzip
+              mingw-w64-clang-aarch64-sdl2-compat mingw-w64-clang-aarch64-libpng unzip
 
           - os: linux
             arch: x86_64
@@ -84,13 +84,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y cmake ninja-build pkg-config dpkg-dev \
-            libsdl2-dev libpng-dev
+            libpng-dev
+          bash .github/scripts/build-sdl-compat.sh "$RUNNER_TEMP/vircon32-sdl"
 
       - name: Install Dependencies (macOS)
         if: matrix.os == 'macos'
         run: |
           brew update
-          brew install sdl2 libpng cmake
+          brew install sdl2-compat libpng cmake
 
       - name: Build (Windows)
         if: matrix.os == 'windows'
@@ -113,7 +114,8 @@ jobs:
         run: |
           cmake -S "$SOURCE_DIR" -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_INSTALL_PREFIX=/usr/local
+            -DCMAKE_INSTALL_PREFIX=/usr/local \
+            -DSDL_BUNDLE_DIR="$RUNNER_TEMP/vircon32-sdl"
           cmake --build build
           for t in $TOOLS; do strip "build/$t"; done
 
@@ -194,6 +196,7 @@ jobs:
           mkdir -p dist
           ARCHIVE="$PACKAGE_NAME-$VERSION-${{ matrix.os }}-${{ matrix.arch }}"
           if [ "${{ matrix.os }}" = "windows" ]; then
+            test -f "$DEST/SDL3.dll"
             # CMake's ZIP implementation avoids needing a separate zip utility.
             (cd stage && cmake -E tar cf "../dist/$ARCHIVE.zip" --format=zip Vircon32)
             unzip -l "dist/$ARCHIVE.zip"

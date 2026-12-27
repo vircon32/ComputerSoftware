@@ -82,3 +82,18 @@ To correctly build the software in this repository you will need to have at leas
 * LibPNG
 
 These programs also use 4 other libraries that are already included in the sources as external libraries: tinyxml2, osdialog, imgui and glad.
+
+--------------------------------------------
+### About SDL2
+
+Since SDL3 is available, SDL2 packages were deprecated in MSYS2 environment. Because of this the builds for emulator and dev tools use SDL3 instead, through an SDL compatibility layer called `sdl2-compat`. For local Windows builds of these two projects, install the `sdl2-compat` package for your MSYS2 toolchain. For example, in the UCRT64 terminal:
+
+```sh
+pacman -S --needed mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,sdl2-compat,libpng}
+cmake -S DesktopEmulator -B build/emulator -G Ninja
+cmake --build build/emulator
+```
+
+The MSYS2 package pulls in SDL3 and provides the SDL2 CMake package. Use `DevelopmentTools` as the source directory to build the tools.
+
+On macOS, use `brew install sdl2-compat`. On Linux, since Ubuntu 24.04 does not ship sdl2-compat, the release builds compile SDL3 and sdl2-compat and include both libraries in the DEB packages. More recent Ubuntu versions like 26.04 already have sdl2-compat available so this is not needed.

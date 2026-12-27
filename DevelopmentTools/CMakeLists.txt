@@ -155,6 +155,11 @@ endif()
 # (they tell CMake how to find specific dependencies)
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/CMakeModules")
 
+# Configure the search paths for the private SDL libraries on Linux
+if(TARGET_OS STREQUAL "linux" AND SDL_BUNDLE_DIR)
+    include(../CMakeModules/LinuxBundledSDL.cmake)
+endif()
+
 # For these depencencies, find everything they need too
 find_package(SDL2 REQUIRED)
 
@@ -511,9 +516,8 @@ if(TARGET_OS STREQUAL "windows")
     install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/${DATA_DIR}/
         DESTINATION DevTools)
     
-    # On Windows, copy the needed DLLs; we do this
-    # separately because we are doing 2 separate
-    # install steps (dev tools and reverse tools)
+    # Install runtime DLLs, including SDL3 when available
+    install_sdl3_runtime(DevTools)
     install(RUNTIME_DEPENDENCY_SET runtime_dependencies
         ${WINDOWS_RUNTIME_OPTIONS}
         RUNTIME
@@ -546,6 +550,11 @@ else()
     # Copy the needed data files
     install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/${DATA_DIR}/
         DESTINATION ${CMAKE_PROJECT_NAME}/DevTools)
+endif()
+
+# Install the private SDL libraries and their licenses on Linux
+if(TARGET_OS STREQUAL "linux" AND SDL_BUNDLE_DIR)
+    install_bundled_sdl(${CMAKE_PROJECT_NAME}/DevTools)
 endif()
 
 # On Linux, BSD or Mac we will need to set install permissions

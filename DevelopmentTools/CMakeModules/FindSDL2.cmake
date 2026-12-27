@@ -65,6 +65,14 @@
 # (To distribute this file outside of CMake, substitute the full
 #  License text for the above reference.)
 
+# Prefer the CMake package provided by sdl2-compat.
+FIND_PACKAGE(SDL2 CONFIG QUIET)
+IF(TARGET SDL2::SDL2)
+	SET(SDL2_LIBRARY SDL2::SDL2)
+	SET(SDL2_INCLUDE_DIR "$<TARGET_PROPERTY:SDL2::SDL2,INTERFACE_INCLUDE_DIRECTORIES>")
+	RETURN()
+ENDIF()
+
 SET(SDL2_SEARCH_PATHS
 	~/Library/Frameworks
 	/Library/Frameworks

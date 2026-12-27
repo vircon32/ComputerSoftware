@@ -121,6 +121,8 @@ string GetProgramFolder()
 
 int main( int NumberOfArguments, char* Arguments[] )
 {
+    SDL_SetMainReady();
+    
     if( NumberOfArguments > 2 )
     {
         cout << "USAGE: Vircon32 <optional: ROM file>" << endl;

@@ -266,6 +266,8 @@ string GetProgramFolder()
 
 int main()
 {
+    SDL_SetMainReady();
+    
 	try
 	{
         // log to the program folder
