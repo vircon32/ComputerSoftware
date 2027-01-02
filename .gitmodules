@@ -19,3 +19,6 @@
 [submodule "ExtendedDevTools/v32as"]
 	path = ExtendedDevTools/v32as
 	url = https://github.com/wedge1020/v32as.git
+[submodule "ExtendedDevTools/v32csharp"]
+	path = ExtendedDevTools/v32csharp
+	url = https://github.com/wedge1020/v32csharp.git
