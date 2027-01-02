@@ -1,6 +1,6 @@
 # Vircon32: Extended development tools
 
-This folder contains submodules for 7 external repositories with additional development tools for Vircon32. These are some very relevant tools for Vircon32 development made by **Matthew Haas**. We have been testing this tools in close contact for some time now, so you could consider these as "**second party tools**".
+This folder contains submodules for 10 external repositories with additional development tools for Vircon32. These are some very relevant tools for Vircon32 development made by **Matthew Haas**. We have been testing this tools in close contact for some time now, so you could consider these as "**second party tools**".
 
 ## v32lua
 
@@ -13,6 +13,18 @@ This is a **Lua compiler for Vircon32**. That's right, you can write Vircon32 ga
 - [v32cxx repository](https://github.com/wedge1020/v32cxx)
 
 This is a transpiler that will **translate C++ and standard C code**, into the limited C variant that the Vircon32 C compiler uses. This will allow you to write Vircon32 games in regular C, or even in C++. On C++ there are some limitations since the language is huge but you can use the basics like classes, methods, strings, etc.
+
+## v32csharp
+
+- [v32csharp repository](https://github.com/wedge1020/v32csharp)
+
+This is a transpiler that will **translate C# code** into C code that you can compile for Vircon32 using v32cc compiler (see below). This will allow you to write Vircon32 games in C#. Since this is meant for games, it also offers some options to control the behavior of garbage collection. This tool is still not as tested as others but it has already been used to write a full Vircon32 game.
+
+## V32BASIC
+
+- [V32BASIC repository](https://github.com/wedge1020/V32BASIC)
+
+Another transpiler that will **translate BASIC code** into C code, so that you can compile it on Vircon32 using v32cc compiler (see below). This will allow you to write Vircon32 games in BASIC language. This version of BASIC is based on the classic QBasic for MS-DOS, and includes commands to make games in this console. Note that V32BASIC is still on its initial stages, and is less tested than other tools here.
 
 ## v32cc
 
@@ -37,6 +49,12 @@ This is an **optimizer that can be applied directly over assembly code**, so it 
 - [v32sim repository](https://github.com/wedge1020/v32sim)
 
 This is an **interactive Vircon32 simulator**. You can think of it as a special emulator that can be run with no graphical interface (the full session is controlled from the command line). It also provides commands to inspect and modify the console internals while a program is running: registers, memory, inputs, textures... This kind of simulator is very useful to run automated tests.
+
+## v32emu
+
+- [v32emu repository](https://github.com/wedge1020/v32emu)
+
+This is an **alternative Vircon32 emulator** that works on both desktop and browsers. Along with the emulator itself, v32emu also includes **an integrated IDE to develop games!**. It features code editor, debugger, texture region editor, drawing tools, tile maps, animation previews, sound and music editing tools... It supports different programming languages and includes documentation and examples that you can load and edit.
 
 ## MEDIAtoVIRCON
 
