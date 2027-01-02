@@ -25,3 +25,6 @@
 [submodule "ExtendedDevTools/V32BASIC"]
 	path = ExtendedDevTools/V32BASIC
 	url = https://github.com/wedge1020/V32BASIC.git
+[submodule "ExtendedDevTools/v32emu"]
+	path = ExtendedDevTools/v32emu
+	url = https://github.com/wedge1020/v32emu.git
